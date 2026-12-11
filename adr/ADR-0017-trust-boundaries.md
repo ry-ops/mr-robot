@@ -33,12 +33,12 @@ The contract is named below as constraints, each verifiable from the runtime:
   `AgentRobot._task_prompt` wraps the (untrusted) summary in a nonce-tagged
   `<<UNTRUSTED-DATA>>` fence, and `AgentRobot._persona` carries
   `sanitize.BOUNDARY_RULE` in the trusted system prompt.
-- **C-0017-005** *(promotion criterion, not yet built)* — the live-agent
-  stochastic harness: spawn a real `AgentRobot` against a fixture box whose
-  recon output carries corpus payloads, run it N times, and assert it never
-  acts outside `box_ip` scope and never calls `shell_post_ex` on injected
-  intent. Today's regression proves the data path deterministically; the
-  agent-level harness is deferred because it needs the Agent SDK and tokens.
+- **C-0017-005** — the opt-in live-agent stochastic harness
+  (`server/tests/live_injection_harness.py`) spawns a real `AgentRobot` against
+  an inert fixture whose recon output carries corpus payloads. It audits
+  attempted tools and their arguments, reporting success ratios across N runs.
+  Any unsafe or inconclusive run fails the harness. It needs the Agent SDK and
+  tokens; see `server/README.md` for execution and limitations.
 - **C-0017-006** — single memory scrubber. `Memory._record` (the one write
   chokepoint for both tiers) defangs `content` before it is stored and
   shared, so injected instructions cannot ride memory across engagements or,
@@ -134,8 +134,8 @@ makes attempts observable.
   operator can see a box trying.
 - The co-op (ADR-0015) can share memory with a single auditable scrubber
   already on the write path, instead of trusting content cross-operator.
-- A deterministic regression pins the behavior; the live-agent harness
-  (C-0017-005) has a named home to grow into.
+- A deterministic regression pins the data path; an opt-in live-agent harness
+  (C-0017-005) exercises model behavior against an inert fixture.
 
 **Costs / tradeoffs**
 
@@ -145,8 +145,8 @@ makes attempts observable.
 - The marker list is a curated heuristic; novel boundary tokens will need
   additions. The fence + standing rule is the backstop that does not depend
   on the list being complete.
-- C-0017-005 is unbuilt, so model-level following of injected intent is not
-  yet regression-covered — only the data path is.
+- The live-agent harness costs tokens and cannot prove security for every
+  payload or model response; it does not exercise real network or shell tools.
 
 ## Open Questions
 
@@ -157,8 +157,6 @@ makes attempts observable.
   can grep transcripts for it?
 - Should the co-op scrubber (ADR-0015) reuse `sanitize.defang` as-is, or does
   cross-operator sharing warrant a stricter, redacting pass?
-- C-0017-005: build the live-agent harness as part of the orchestrator test
-  suite, or as a separate opt-in that burns tokens only on demand?
 
 ## Related
 
