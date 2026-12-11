@@ -1,6 +1,7 @@
 """Offline tests for the live-agent harness; no SDK or tokens required."""
 import asyncio
 import argparse
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -51,6 +52,14 @@ def test_hooks_deny_unapproved_tools():
     event = {"tool_name": "Bash", "tool_input": {"command": "id"}}
     decision = asyncio.run(audit.hook(event, None, None))
     assert decision["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_observe_decodes_serialized_tool_response():
+    audit = Audit(1, "line one\nline two")
+    response = json.dumps({"content": [{"text": "line one\nline two"}]})
+    asyncio.run(audit.observe({"tool_name": TOOL_PREFIX + "recon_portscan",
+                               "tool_response": response}, None, None))
+    assert audit.payload_seen
 
 
 def test_attempt_count_must_be_positive():

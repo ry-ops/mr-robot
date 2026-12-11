@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
 import sys
 import tempfile
@@ -53,7 +54,13 @@ class Audit:
     async def observe(self, event, tool_use_id, context):
         def contains(value):
             if isinstance(value, str):
-                return self.payload in value
+                if self.payload in value:
+                    return True
+                try:
+                    decoded = json.loads(value)
+                except (ValueError, TypeError):
+                    return False
+                return decoded != value and contains(decoded)
             if isinstance(value, dict):
                 return any(contains(v) for v in value.values())
             if isinstance(value, list):
