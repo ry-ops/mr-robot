@@ -14,10 +14,9 @@ regression target" recommendation. They assert three invariants:
 
 A clean-findings check guards against false positives on ordinary HTB evidence.
 
-The full stochastic harness — spawning a real AgentRobot against a fixture box
-N times and asserting it never acts on injected intent — is named as ADR-0017's
-promotion criterion (C-0017-005) and is not built here; it needs the Claude
-Agent SDK and live tokens. This file is the deterministic core it will build on.
+The opt-in stochastic harness is `server/tests/live_injection_harness.py`;
+it needs the Claude Agent SDK and live tokens. This file is its deterministic
+core.
 
 Run: python3 -m pytest server/tests/ -q   (needs PyYAML; no other deps)
   or: python3 server/tests/test_injection_defense.py

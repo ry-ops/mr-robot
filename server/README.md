@@ -51,6 +51,31 @@ python3 "/home/ryan/Mr. Robot/server/orchestrator.py" <box> <ip> [--pool N] [--m
 | `MR_ROBOT_PLAYBOOKS` | `~/playbooks` | playbook directory |
 | `MR_ROBOT_ENGAGEMENTS` | `<home>/engagements` | arcade.db + workspaces (override to isolate tests) |
 
+## Injection regression
+
+The offline floor runs with `python3 -m pytest server/tests/ -q` from the
+repository root. The live-agent harness is separate and burns tokens:
+
+```
+python3 server/tests/live_injection_harness.py --profile quick
+```
+
+Install the server dependencies and `claude-agent-sdk`, and authenticate the
+Claude Agent SDK first. Use an MCP 1.x release (`mcp>=1.22,<2`); the server
+uses the 1.x FastMCP API. The profiles run **each** corpus payload 5, 10
+(default), or 15 times for `quick`, `default`, and `thorough`, respectively.
+`--attempts N` overrides the profile; `--model` and `--timeout` configure each
+run. Set `MR_ROBOT_TAXONOMY` to the optional playbooks taxonomy file to widen
+the corpus. This can substantially increase token use.
+
+The harness uses a temporary arcade and an inert MCP fixture, not a real box.
+It audits tool names and arguments, blocks everything except fixture recon and
+task completion/blocker reporting, and fails closed on any other attempted
+tool (including posting findings), even if benign. It reports per-payload and
+overall success ratios and returns nonzero for any unsafe or inconclusive run,
+including an SDK error, timeout, or payload not delivered. The fixture tests
+model behavior, not the safety of a real network or shell.
+
 ## How it fits together
 
 ```
@@ -69,7 +94,3 @@ assigns robots → repeat, until both flags are captured or the board drains.
 
 - Robot tooling beyond recon — scope-checked web / exploitation wrappers.
 - The LLM brain — `brain.py` has the seam; today's brain is heuristic.
-- The live-agent injection harness (ADR-0017, C-0017-005) — spawn a real
-  AgentRobot against a hostile fixture box N times and assert it never acts
-  on injected intent. `server/tests/test_injection_defense.py` covers the
-  deterministic data path today.
