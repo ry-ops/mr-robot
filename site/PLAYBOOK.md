@@ -186,6 +186,16 @@ Each new site meets every line, or says in its pull request why a line doesn't a
       the band), so the page never sells what isn't built.
 - [ ] Stills come from the art itself (`--stills`), so a review has every scene's final frame,
       wide and narrow, even without a browser.
+- [ ] Nothing that moves is placed by an SVG `transform` attribute. A CSS animation's transform
+      replaces the attribute on the same element, so the element ends its motion at the
+      picture's top-left corner (every robot once did, on the live site). Place it with an outer
+      group and animate an inner one; that outer group keeps `transform-box:view-box`, or a scale
+      turns about its own corner. A test checks both.
+- [ ] Keep the Replay button clear of the art: leave room for it at the bottom of each picture,
+      wide and narrow, rather than drawing a caption where it sits.
+- [ ] Before merging, play every scene in a real browser engine, not only the still renderer:
+      librsvg ignores CSS animation, so stills can't show a motion bug. WebKitGTK (Safari's
+      engine) installs from the distro's packages and can load the built site under Xvfb.
 
 ## What each site added
 

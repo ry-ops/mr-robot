@@ -213,6 +213,7 @@ html:not(.armed) .ctl,html.still .ctl,html:not(.js) .motion{display:none}
 
 /* --- motion: start states (armed, not yet played) and one-shot animations --- */
 .art g,.art path,.art rect,.art circle{transform-box:fill-box}
+.art .at{transform-box:view-box}
 .armed:not(.still) .scene:not(.play) :is(.rise,.pop,.fadein,.robot,.station,.found,.task){opacity:0}
 .armed:not(.still) .scene:not(.play) :is(.cards>li,.timeline>li,.term li,.hatrow>li,.adrs>li,.toolgroup tr){opacity:0}
 .armed:not(.still) .scene:not(.play) :is(.trace,.draw){stroke-dasharray:100;stroke-dashoffset:100}
