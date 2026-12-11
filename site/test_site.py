@@ -475,6 +475,34 @@ class Site(unittest.TestCase):
                     continue
                 self.assertTrue(".play" in rule or "view-transition" in rule, f"motion outside a playing scene: {rule[:80]}")
 
+    def test_motion_keeps_every_picture_in_place(self):
+        """A CSS transform replaces an SVG element's transform attribute. So no element that a
+        scene's motion transforms may also be placed by a transform attribute, or it ends its
+        animation at the picture's top-left corner (as every robot once did)."""
+        css = B.CSS
+        moving = {k for k, body in re.findall(r"@keyframes ([\w-]+)\{(.*?)\}\}", css, re.S) if "transform" in body}
+        self.assertIn("land", moving)
+        classes = set()
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            uses = re.findall(r"animation:([\w-]+)", body)
+            if not (any(k in moving for k in uses) or ("transform:" in body and ".scene" in sel)):
+                continue
+            last = sel.strip().split()[-1]
+            classes |= set(re.findall(r"\.([\w-]+)", last.split(":")[0] if not last.startswith(":") else last)) - {"play", "scene"}
+        self.assertTrue({"robot", "pop", "rise", "grow"} <= classes, classes)
+        for name in PAGES:
+            html = (self.out / name).read_text()
+            for tag in re.findall(r"<[a-z]+\s[^>]*\bclass=\"[^\"]*\"[^>]*>", html):
+                cls = set(re.search(r'class="([^"]*)"', tag).group(1).split())
+                if cls & classes:
+                    self.assertNotRegex(tag, r'\stransform="', f"{name}: {tag[:80]}")
+        # And a group placed by a transform attribute keeps the view-box origin: under the art's
+        # transform-box:fill-box, a scale would turn about the group's own corner and shift it.
+        self.assertIn(".art .at{transform-box:view-box}", css)
+        for name in PAGES:
+            for tag in re.findall(r"<g\s[^>]*\btransform=\"[^\"]*(?:scale|rotate|matrix|skew)[^>]*>", (self.out / name).read_text()):
+                self.assertRegex(tag, r'class="at"', f"{name}: {tag[:80]}")
+
     def test_scenes(self):
         self.assertGreaterEqual(self.html.count("data-scene"), 15)
         for cls in ("hero", "loop", "mem", "coop", "hats"):

@@ -82,7 +82,11 @@ def robot(x: float, y: float, color: str, *, s: float = 1.0, i: int = 0, label: 
         lab += t(0, 20, label, "tiny")
     if sub:
         lab += t(0, 36, sub, "small dim")
-    return f'<g class="robot" style="--i:{i}" transform="translate({x:g} {y:g}) scale({s:g})">{body}{lab}</g>'
+    # The position lives on an outer group: the landing animation sets the CSS transform of the
+    # .robot group, and a CSS transform replaces an SVG transform attribute on the same element,
+    # which would drop every robot at the picture's top-left corner once it lands. The outer group
+    # is class "at" so it keeps the view-box origin: scaling about its fill box would shift it.
+    return f'<g class="at" transform="translate({x:g} {y:g}) scale({s:g})"><g class="robot" style="--i:{i}">{body}{lab}</g></g>'
 
 
 # --- The hero: two layers ----------------------------------------------------------------------------
@@ -444,19 +448,19 @@ def hats_wide(hats: list[dict]) -> str:
         name, sub = _hat_label(h)
         body += robot(x, y, h["color"], s=0.8, i=k, label=name.upper(), sub=sub, proposed=h["status"] != "Accepted")
     body += t(30, 570, "every Hat: intent · ethics · behavior.", "mono acc", "start")
-    body += t(1170, 570, "solid ✓ Accepted · dashed ⏳ Proposed", "small dim", "end")
+    body += t(1170, 40, "solid ✓ Accepted · dashed ⏳ Proposed", "small dim", "end")
     return svg(W, H, "hats wide", "hats-w", HATS_TITLE, hats_desc(hats), body)
 
 
 def hats_narrow(hats: list[dict]) -> str:
     rows = math.ceil(len(hats) / 2)
-    W, H = 360, 150 + rows * 112
+    W, H = 360, 184 + rows * 112  # the bottom 34 units stay clear for the Replay button
     body = f'<g class="pop"><circle class="node" cx="180" cy="56" r="40"/>{t(180, 52, "CORE", "tiny dim")}{t(180, 70, "Mr. Robot", "small")}</g>'
     for k, h in enumerate(hats):
         x, y = 92 + (k % 2) * 176, 190 + (k // 2) * 112
         name, sub = _hat_label(h)
         body += robot(x, y, h["color"], s=0.72, i=k, label=name.upper(), sub=sub, proposed=h["status"] != "Accepted")
-    body += t(180, H - 16, "every Hat: intent · ethics · behavior.", "mono acc")
+    body += t(180, H - 50, "every Hat: intent · ethics · behavior.", "mono acc")
     return svg(W, H, "hats narrow", "hats-n", HATS_TITLE, hats_desc(hats), body)
 
 
