@@ -419,8 +419,8 @@ def footer(depth: int, url: str = SITE, text: str = TITLE) -> str:
 <div class="cols">
 <div class="me">
 <a class="by big" href="{BRAND_URL}">{art.ryops("mark")}<span>ry-ops</span></a>
-<p>I build Mr. Robot in the open under the MIT license, for HackTheBox labs and systems you're authorized to test. More of my work is at <a href="{BRAND_URL}">ry-ops.dev</a>.</p>
-<p>I generate this site from Mr. Robot's README, install guide, ADRs and server code on every push to <code>main</code>, so it can't drift from the project. Latest release v{ver}.</p>
+<p>Hi, I'm Ryan, and ry-ops is the name I make things under. I build small tools for the computers and gadgets I use and share them openly, so anyone can see how they work. Mr. Robot is a helper for practicing ethical hacking on HackTheBox, a site full of practice machines that are meant to be broken into. Use it only on practice labs and on systems you have permission to test. You'll find more of my work at <a href="{BRAND_URL}">ry-ops.dev</a>.</p>
+<p>This page rebuilds itself from Mr. Robot's own instructions and code every time I make a change, so it always matches the latest version. The latest release is version {ver}. It's free for anyone to use under the MIT license.</p>
 </div>
 {col("Mr. Robot", project)}
 {col("Project", source)}

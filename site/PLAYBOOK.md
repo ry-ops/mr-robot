@@ -196,6 +196,13 @@ Each new site meets every line, or says in its pull request why a line doesn't a
 - [ ] Before merging, play every scene in a real browser engine, not only the still renderer:
       librsvg ignores CSS animation, so stills can't show a motion bug. WebKitGTK (Safari's
       engine) installs from the distro's packages and can load the built site under Xvfb.
+- [ ] **The footer's about text names Ryan and reads for people who don't write code.** It opens
+      "Hi, I'm Ryan", says ry-ops is the name I make things under, says in plain words what the
+      project does (and, where someone else makes the product it works with, that they don't make
+      this one), and points to ry-ops.dev. No jargon: not "push to main", "drift", "repository",
+      "README", "registry", "fork" or "in the open"; "rebuilds itself every time I make a change"
+      says the same thing. Say "free" only where the project has an open licence. A test checks the
+      name, ry-ops.dev and the banned words. (Carried over from m5stack-lab/Liner.)
 
 ## What each site added
 
